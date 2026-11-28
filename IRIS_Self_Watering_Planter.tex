@@ -1,0 +1,400 @@
+% Compile with pdfLaTeX. All figures are drawn in this file with TikZ.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=23mm,right=23mm,top=23mm,bottom=22mm,headheight=22pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{array,booktabs,tabularx}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\definecolor{Ink}{HTML}{152C28}
+\definecolor{Green}{HTML}{18594C}
+\definecolor{Muted}{HTML}{45605A}
+\definecolor{Mint}{HTML}{EAF3EE}
+\definecolor{Line}{HTML}{AFC5BB}
+\definecolor{Clay}{HTML}{C78369}
+\definecolor{Cream}{HTML}{F8F4EA}
+\definecolor{Water}{HTML}{216D87}
+\definecolor{Power}{HTML}{9A4633}
+\definecolor{Violet}{HTML}{665181}
+\hypersetup{colorlinks=true,linkcolor=Green,urlcolor=Green,
+  pdftitle={IRIS | Self-Watering Planter},pdfauthor={Matteo Fratini},
+  pdfsubject={Arduino-based soil moisture control and irrigation prototype},
+  pdflang={en-GB}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt plus 1pt minus 1pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.22}
+\raggedbottom
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{Green}IRIS}
+\fancyhead[R]{\sffamily\small\color{Muted}SELF-WATERING PLANTER}
+\fancyfoot[L]{\sffamily\small\color{Muted}Matteo Fratini}
+\fancyfoot[R]{\sffamily\small\bfseries\color{Green}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Line}\leaders\hrule height .45pt\hfill}}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\tagline}[1]{{\sffamily\small\bfseries\color{Green}\MakeUppercase{#1}}}
+\newcommand{\reportpage}[1]{%
+  \clearpage\pdfbookmark[0]{#1}{page-\thepage}%
+  {\fontsize{31}{34}\selectfont\color{Green}#1\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\vspace{4pt}{\sffamily\large\bfseries\color{Green}#1\par}\vspace{-1pt}}
+\newcommand{\captiontext}[1]{{\small\color{Muted}#1\par}}
+\newcommand{\pin}[1]{\texttt{#1}}
+\newcommand{\callout}[2]{%
+  \par\begingroup\setlength{\fboxsep}{12pt}\noindent
+  \colorbox{Mint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \tagline{#1}\par\vspace{3pt}#2}}\endgroup\par}
+\lstset{language=C++,basicstyle=\ttfamily\small,keywordstyle=\color{Green}\bfseries,
+  commentstyle=\color{Muted},backgroundcolor=\color{Mint},columns=fullflexible,
+  keepspaces=true,showstringspaces=false,frame=none,
+  xleftmargin=8pt,xrightmargin=8pt,framexleftmargin=8pt,framexrightmargin=8pt,
+  aboveskip=7pt,belowskip=7pt}
+
+\begin{document}
+\color{Ink}
+\thispagestyle{empty}
+\pdfbookmark[0]{IRIS | Self-Watering Planter}{cover}
+\tagline{Prototype engineering report}\hfill
+{\sffamily\small\color{Muted}28 November 2026}
+\par\vspace{12pt}
+{\fontsize{78}{78}\selectfont\color{Green}IRIS\par}
+{\fontsize{31}{35}\selectfont Self-Watering Planter\par}
+\vspace{4pt}
+{\sffamily\large\color{Muted}Arduino-based soil moisture control\par}
+\vspace{11pt}
+
+\noindent\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+  \fill[Mint,rounded corners=12pt] (0,0) rectangle (16.35,9.25);
+  \fill[Cream] (8.1,4.92) circle (3.38);
+  \foreach \x/\y in {2.2/2.3,2.8/7.3,3.3/6.6,12.5/7.7,13.2/7.1,13.6/1.8}
+    \fill[Line] (\x,\y) circle (1.1pt);
+  \draw[Line,line width=.55pt] (3.0,1.35)--(13.4,1.35);
+  \fill[Line,opacity=.45] (8,1.52) ellipse (2.64 and .21);
+  \draw[Green,line width=1.3pt]
+    (8.13,4.03)..controls (7.91,5.43) and (8.43,6.60)..(8.14,7.81);
+  \fill[Green] (8.12,7.10)..controls (7.05,7.29) and (6.66,7.95)..(6.76,8.25)
+      ..controls (7.56,8.26) and (8.09,7.91)..(8.12,7.10);
+  \fill[Green!82!Line] (8.21,6.14)..controls (8.60,7.31) and (9.60,7.45)..(10.23,7.30)
+      ..controls (10.01,6.67) and (9.25,6.02)..(8.21,6.14);
+  \fill[Green!70!Line] (8.06,5.52)..controls (7.28,5.54) and (6.74,5.89)..(6.32,6.58)
+      ..controls (7.20,6.62) and (7.95,6.22)..(8.06,5.52);
+  \fill[Green] (8.12,4.92)..controls (8.47,5.81) and (9.21,5.90)..(9.65,5.82)
+      ..controls (9.37,5.22) and (8.81,4.83)..(8.12,4.92);
+  \fill[Clay] (5.55,4.10)--(6.23,1.53) to[out=-7,in=187] (9.94,1.53)
+     --(10.65,4.10)--cycle;
+  \fill[Clay!76!Power] (5.47,4.23) rectangle (10.72,3.91);
+  \fill[Clay] (8.095,4.23) ellipse (2.625 and .26);
+  \fill[Ink!85!Clay] (8.095,4.22) ellipse (2.34 and .15);
+  \draw[Green,line width=1.3pt] (8.13,4.22)--(8.10,4.66);
+  \fill[Water!13!white,draw=Water,rounded corners=5pt,line width=.75pt]
+    (11.57,1.55) rectangle (13.18,3.94);
+  \fill[Water!28!white,rounded corners=2pt] (11.64,1.62) rectangle (13.11,2.93);
+  \draw[Water,line width=.6pt] (11.65,2.94)--(13.10,2.94);
+  \draw[Water,line width=1.2pt,rounded corners=6pt,-{Latex[length=2mm]}]
+    (12.40,3.03)--(12.40,5.28)--(10.18,5.28)--(10.18,4.55);
+  \fill[Violet] (6.80,4.19)--(6.70,4.96)--(6.49,4.94)--(6.60,4.19)--cycle;
+  \draw[Violet,line width=.8pt,rounded corners=3pt]
+    (6.61,4.94)--(6.61,5.26)--(5.51,5.26)--(5.51,3.17)--(4.80,3.17);
+  \fill[Green,rounded corners=4pt] (3.47,2.56) rectangle (4.80,3.80);
+  \fill[Line] (3.90,3.03) rectangle (4.33,3.36);
+  \foreach \x in {3.70,3.91,4.12,4.33,4.54}{
+    \fill[Cream] (\x,2.76) circle (1.05pt);
+    \fill[Cream] (\x,3.59) circle (1.05pt);
+  }
+  \node[font=\sffamily\scriptsize, text=Muted] at (4.13,2.15) {Controller};
+  \node[font=\sffamily\scriptsize, text=Muted] at (12.38,1.10) {Reservoir};
+  \node[anchor=south west,font=\sffamily\scriptsize,text=Muted] at (.43,.34)
+    {Concept illustration};
+\end{tikzpicture}
+
+\vspace{6pt}
+\tagline{Project summary}\par
+IRIS uses an Arduino UNO R3 to detect dry soil and deliver water from a reservoir.
+The project began with a gravity-fed valve driven by an SG90 servo and later
+adopted a DC pump switched by a relay. The pump controller uses short bursts
+with a pause between them so water can disperse before the next reading.
+
+\vfill
+\noindent\textcolor{Line}{\rule{\linewidth}{.55pt}}\par
+{\sffamily\bfseries Matteo Fratini}\hfill
+{\sffamily\small\color{Muted}Design, controls and bench testing}
+
+\reportpage{Design development}
+The objective was to automate watering for a single planter. The proposed
+3D-printed assembly would integrate a refillable reservoir, a soil probe and
+accessible electronics. Both designs use soil moisture to decide when to water
+and a timer to limit each actuation.
+
+\topic{Gravity-fed valve}
+The early design used a top reservoir with a vent, an outlet and a gasketed
+flap. The SG90 servo moved the flap away from the seal to release water into
+an inclined channel that led to the soil. A separate dry compartment housed
+the servo and controller. The CAD work explored a spring return, mechanical
+stops and the routing of the linkage.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,
+  every node/.style={font=\sffamily\small,text=Ink},
+  flow/.style={draw=Water,line width=.9pt,-{Latex[length=2.3mm]}},
+  block/.style={minimum width=3.62cm,minimum height=.73cm,
+    rounded corners=3pt,align=center,fill=Mint}]
+  \node[anchor=west,font=\sffamily\small\bfseries,text=Green] at (0,0.92) {GRAVITY-FED};
+  \node[block] (a) at (1.81,0) {Elevated reservoir};
+  \node[block] (b) at (7.2,0) {Servo-operated flap};
+  \node[block] (c) at (12.59,0) {Channel to soil};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c);
+  \node[anchor=west,font=\sffamily\small\bfseries,text=Green] at (0,-.9) {PUMP-FED};
+  \node[block] (d) at (1.81,-1.8) {Water reservoir};
+  \node[block] (e) at (7.2,-1.8) {Relay-switched DC pump};
+  \node[block] (f) at (12.59,-1.8) {Delivery tube to soil};
+  \draw[flow] (d)--(e); \draw[flow] (e)--(f);
+\end{tikzpicture}
+\end{center}
+\captiontext{Figure 1. Water delivery paths explored during development.}
+
+\topic{From simulation to pump testing}
+\begin{tabularx}{\linewidth}{@{}P{30mm}Y Y@{}}
+  \toprule
+  \textbf{Configuration} & \textbf{Control and actuation} & \textbf{Evidence} \\
+  \midrule
+  Gravity-fed & Capacitive V1.2 analog output on \pin{A0}, SG90 signal on \pin{D9}.
+  The Tinkercad design used a 5 V rail and a \mbox{\(1000\,\mu\mathrm{F}\)} capacitor across the servo supply. &
+  The simulation exercised the valve control with 30\% and 40\% thresholds on the
+  simulated moisture scale. Physical seal and flow tests remained open. \\
+  Pump-fed & Digital soil sensor on \pin{D6}, active-low relay input on \pin{D3},
+  and a 9 V mini DC pump on normally open contacts. &
+  The breadboard and pump were tested. The September record reports a timed command with no water delivery. \\
+  \bottomrule
+\end{tabularx}
+
+\callout{Mechanical integration}{%
+  The planter layout needs an accessible dry compartment, a refill opening and
+  a secure tube outlet. The outlet and reservoir heights also affect water
+  delivery and whether water keeps flowing after the pump stops.}
+
+\reportpage{Pump circuit}
+The USB supply powered the UNO and the control side. A separate 9 V battery
+fed the pump through the relay contacts. The relay switches battery positive
+at \pin{COM} and \pin{NO}. The \pin{NC} contact is unused.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  labeltext/.style={font=\sffamily\scriptsize,text=Muted},
+  titletext/.style={font=\sffamily\small\bfseries,text=Green},
+  wire/.style={line width=.95pt,draw=Power},
+  ret/.style={line width=.95pt,draw=Ink},
+  sig/.style={line width=.95pt,draw=Violet,-{Latex[length=1.9mm]}}]
+  \draw[fill=Mint,draw=Line,rounded corners=5pt] (0,0) rectangle (7.42,5.9);
+  \draw[fill=Cream,draw=Line,rounded corners=5pt] (7.82,0) rectangle (15.75,5.9);
+  \node[titletext,anchor=west] at (.33,5.52) {USB-POWERED CONTROL};
+  \node[titletext,anchor=west] at (8.16,5.52) {9 V PUMP CIRCUIT};
+  \tikzset{part/.style={draw=Line,fill=white,rounded corners=3pt,minimum height=.78cm,
+    align=center,font=\sffamily\small,text=Ink}}
+  \node[part,text width=2.04cm] (soil) at (1.62,3.55) {Soil sensor};
+  \node[part,text width=2.10cm] (uno) at (4.96,3.55) {UNO R3};
+  \node[part,text width=2.27cm] (relay) at (4.96,1.55) {K1 relay module};
+  \node[labeltext] at (4.96,4.52) {USB input};
+  \draw[ret,-{Latex[length=1.8mm]}] (4.96,4.30)--(uno.north);
+  \draw[sig] (soil.east)--node[labeltext,above=3pt] {DO to D6} (uno.west);
+  \draw[sig] (uno.south)--node[labeltext,right] {D3 to IN} (relay.north);
+  \node[labeltext,align=center] at (3.71,.57) {UNO 5 V and GND feed the sensor and relay module};
+  \draw[wire] (8.9,3.00)--(8.9,4.56)--(10.12,4.56);
+  \draw[wire] (10.12,4.56)--(11.05,4.88);
+  \draw[wire] (11.17,4.56)--(13.08,4.56)--(14.34,4.56)--(14.34,3.61);
+  \fill[Power] (10.12,4.56) circle (1.6pt) (11.17,4.56) circle (1.6pt)
+    (13.08,4.56) circle (1.6pt);
+  \node[labeltext,above] at (9.98,4.64) {COM};
+  \node[labeltext,above] at (11.33,4.64) {NO};
+  \node[labeltext,align=center] at (10.67,4.13) {K1 contacts};
+  \draw[Power,line width=1.1pt] (8.48,3.0)--(9.32,3.0);
+  \draw[Ink,line width=1.1pt] (8.65,2.75)--(9.15,2.75);
+  \draw[ret] (8.9,2.75)--(8.9,.90)--(14.34,.90)--(14.34,2.46);
+  \node[labeltext,anchor=west] at (9.35,2.86) {9 V battery};
+  \node[labeltext,anchor=east,text=Power] at (8.61,3.23) {$+$};
+  \node[labeltext,anchor=east] at (8.61,2.54) {$-$};
+  \draw[wire] (13.08,4.56)--(13.08,3.48);
+  \draw[Power,line width=1.1pt] (12.77,3.48)--(13.39,3.48);
+  \draw[ret,fill=white] (12.77,2.88)--(13.39,2.88)--(13.08,3.48)--cycle;
+  \draw[ret] (13.08,2.88)--(13.08,.90);
+  \fill[Ink] (13.08,.90) circle (1.6pt);
+  \node[labeltext,anchor=east] at (12.68,3.43) {Band};
+  \node[labeltext,anchor=east] at (12.68,2.96) {1N4007};
+  \draw[ret,fill=white] (14.34,3.035) circle (.575);
+  \node[font=\sffamily\bfseries,text=Ink] at (14.34,3.04) {M};
+  \node[labeltext] at (14.82,1.77) {Pump};
+  \node[labeltext,anchor=west,text=Power] at (14.49,3.85) {$+$};
+  \node[labeltext,anchor=west] at (14.49,2.40) {$-$};
+\end{tikzpicture}
+\end{center}
+\captiontext{Figure 2. Prototype power and signal connections. K1 identifies the
+relay module and its normally open contact set.}
+
+\topic{Connections and roles}
+\begin{tabularx}{\linewidth}{@{}P{39mm}Y@{}}
+  \toprule
+  \textbf{Connection} & \textbf{Role} \\
+  \midrule
+  Sensor \pin{DO} to \pin{D6} & \pin{HIGH} denotes dry soil. \pin{LOW} denotes wet soil. \\
+  UNO \pin{D3} to relay \pin{IN} & \pin{LOW} energises the relay. \pin{HIGH} releases it. \\
+  UNO \pin{5V} and \pin{GND} & Control-side supply and shared signal reference for the sensor and relay module. \\
+  Battery \(+\) to \pin{COM}, \pin{NO} to pump \(+\) & The pump receives battery power when the relay closes.
+    Pump negative returns directly to battery negative. \\
+  1N4007 across pump & The banded cathode goes to pump positive. The anode goes to pump negative. The diode gives motor current a local path at switch-off. \\
+  \bottomrule
+\end{tabularx}
+
+\topic{Power during switching}
+Motor startup can pull the battery voltage down. Measure the voltage at the
+pump terminals during the 2 s command when diagnosing a no-start condition.
+At switch-off, the diode limits the voltage transient from the motor
+windings. The USB supply keeps the Arduino supply separate from the pump
+current path.
+
+\reportpage{Control and calibration}
+The controller reads the sensor's digital output. With the threshold
+adjusted on the sensor module, a dry reading starts a 2 s pump pulse.
+The relay then releases for 5 s before the next reading. If the soil is still
+dry, the cycle repeats. Wet soil leaves the relay off.
+
+\begin{tabularx}{\linewidth}{@{}P{42mm}Y Y@{}}
+  \toprule
+  \textbf{Input or setting} & \textbf{Value} & \textbf{Effect} \\
+  \midrule
+  Sensor input \pin{D6} & \pin{HIGH} dry / \pin{LOW} wet & Triggers or inhibits watering \\
+  Relay output \pin{D3} & \pin{LOW} on / \pin{HIGH} off & Closes or opens the pump circuit \\
+  Watering pulse & 2 s & Limits each pump command \\
+  Bench pause & 5 s & Retest interval after a pulse \\
+  \bottomrule
+\end{tabularx}
+\captiontext{A separate development sketch specified a 30 s pause. Both are bench
+settings. The interval for long-term use with a plant remains open.}
+
+\topic{Reference Arduino sketch}
+This reconstruction captures the recorded bench settings. It reads the probe
+between pulses, so a change during watering is picked up after the pause.
+\begin{lstlisting}
+const byte relayPin = 3;
+const byte sensorPin = 6;
+const byte pumpOn = LOW;
+const byte pumpOff = HIGH;
+const byte soilDry = HIGH;
+const unsigned long pumpTimeMs = 2000;
+const unsigned long pauseTimeMs = 5000;
+
+void setup() {
+  digitalWrite(relayPin, pumpOff);
+  pinMode(relayPin, OUTPUT);
+  pinMode(sensorPin, INPUT);
+}
+
+void loop() {
+  if (digitalRead(sensorPin) == soilDry) {
+    digitalWrite(relayPin, pumpOn);
+    delay(pumpTimeMs);
+    digitalWrite(relayPin, pumpOff);
+    delay(pauseTimeMs);
+  }
+}
+\end{lstlisting}
+
+\topic{Probe calibration}
+Insert the probe at a fixed depth in the intended soil and position it away
+from the direct stream. Adjust the module potentiometer at the desired watering
+threshold. Check that the output is stably \pin{HIGH} in soil that needs water
+and \pin{LOW} after the water has dispersed. Analog troubleshooting showed
+252, 600 and 930 ADC counts. Those observations provide no calibrated soil
+water content.
+
+\reportpage{Bench results and validation}
+\begin{tabularx}{\linewidth}{@{}P{34mm}Y Y@{}}
+  \toprule
+  \textbf{Test or issue} & \textbf{Recorded observation} & \textbf{Follow-up} \\
+  \midrule
+  Valve simulation\newline July 2026 &
+  The command moved from \(15^\circ\) closed to \(80^\circ\) open, then
+  returned after the 3 s limit. &
+  The revised simulation sketch used a minimum interval of 10 s.
+  Physical leak tightness still needed testing. \\
+  Relay chatter and controller resets &
+  Problems were reported during early pump tests.
+  The circuit was revised to use separate supplies and a diode across the motor. &
+  Check pump terminal voltage during startup and watch for controller resets
+  over repeated cycles. \\
+  Intermittent pump\newline August 2026 &
+  A poor connection at a relay terminal was identified as the cause of one intermittent fault. &
+  Secure the conductors and check for voltage drop across the closed contacts under load. \\
+  No water delivery\newline September 2026 &
+  A 2 s pump command was reported. The pump showed no movement and delivered no water. &
+  First compare battery voltage with pump terminal voltage during the pulse.
+  The record leaves the cause and subsequent recovery open. \\
+  \bottomrule
+\end{tabularx}
+
+\topic{Validation before unattended use}
+\textbf{Measure the dose.} Collect several 2 s pulses in a graduated container
+using the intended tube and lift height. Repeat at different reservoir levels.
+If the delivered flow rate is approximately steady, the pulse volume can be
+estimated from \(\displaystyle V_{\mathrm{pulse}}\approx Q\,t_{\mathrm{on}}\).
+Use collected volume to evaluate dose repeatability.
+
+\textbf{Check failure behaviour.} Verify that the relay stays off at power-up,
+check for leaks and siphoning after shutdown, and test the response to a
+disconnected probe and an empty reservoir. The reference sketch has no sensor
+fault detection, reservoir level input or cap on consecutive pulses.
+
+\textbf{Qualify a single supply.} The proposed next revision uses one battery
+pack, with six AA cells as a candidate, and a regulated 5 V USB branch for the
+UNO. Size the supply from the measured motor starting current and voltage droop,
+and verify that the pump remains within its rated voltage across the pack's
+usable charge range.
+
+\callout{Prototype status}{%
+  Bench records document the control sequence and several electrical faults.
+  Repeatable water delivery, enclosure testing and long-term operation with a
+  plant remain to be verified.}
+
+\vfill
+\captiontext{Project records consulted.\enspace
+  \href{https://chatgpt.com/library?file_id=libfile_3de76fe415d88191afb2ae97da79b34c&account_id=personal}{July design log},
+  \href{https://chatgpt.com/library?file_id=libfile_97c1b82035508191a0b34bcb8adcdf3b&account_id=personal}{gravity-fed Arduino sketch},
+  \href{https://chatgpt.com/library?file_id=libfile_6da3209e9fec819189171bd2dcbce682&account_id=personal}{pump diode wiring note},
+  and July--September 2026 bench-test discussions.}
+
+\reportpage{Prototype views}
+The CAD model brings together the lower reservoir, the upper body with the
+electronics housing, the side bracket and the servo mount. The assembled view
+shows the intended stacking of the parts; the exploded view separates the main
+printed components and the servo for reference.
+
+\begin{center}
+\begin{minipage}{.49\linewidth}\centering
+  \setlength{\fboxsep}{0pt}%
+  \fcolorbox{Line}{white}{\includegraphics[height=63mm,keepaspectratio]{figures/iris_assembled.png}}
+  \par\vspace{5pt}
+  \captiontext{Figure 3. Assembled planter: reservoir, upper body, electronics
+  housing and servo bracket.}
+\end{minipage}\hfill
+\begin{minipage}{.49\linewidth}\centering
+  \setlength{\fboxsep}{0pt}%
+  \fcolorbox{Line}{white}{\includegraphics[height=63mm,keepaspectratio]{figures/iris_exploded.png}}
+  \par\vspace{5pt}
+  \captiontext{Figure 4. Exploded view of the printed parts and the servo.}
+\end{minipage}
+\end{center}
+
+\callout{Model status}{%
+  The views show the arrangement of the printed parts and the servo position.
+  Wall thicknesses, tolerances and the fit of the probe and tube outlets were
+  not verified on a printed assembly.}
+\end{document}

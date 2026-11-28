@@ -1,0 +1,20 @@
+# LaTeX auxiliary files
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.nav
+*.snm
+*.vrb
+
+# Build output (keep the PDF if you want it in repo)
+# *.pdf
+
+# OS files
+.DS_Store
+Thumbs.db
